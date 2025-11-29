@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bog'lanish - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background: var(--bg);">
+    <header class="header"><div class="container"><a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a><a href="index.html" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Orqaga</a></div></header>
+    <div class="container" style="max-width: 800px; padding: 6rem 1.5rem 3rem;">
+        <h1 class="text-center">Biz bilan bog'laning</h1>
+        <p class="text-muted text-center mb-3">Savollaringiz bormi? Yordam berishga tayyormiz!</p>
+        <div class="grid gap-2" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+            <div class="card text-center card-hover"><div class="stat-icon purple" style="margin: 0 auto 1rem;"><i class="fas fa-envelope"></i></div><h4>Email</h4><a href="mailto:support@ieltspro.uz" class="text-accent">support@ieltspro.uz</a></div>
+            <div class="card text-center card-hover"><div class="stat-icon green" style="margin: 0 auto 1rem;"><i class="fas fa-phone"></i></div><h4>Telefon</h4><a href="tel:+998901234567" class="text-accent">+998 90 123 45 67</a></div>
+            <div class="card text-center card-hover"><div class="stat-icon blue" style="margin: 0 auto 1rem;"><i class="fab fa-telegram"></i></div><h4>Telegram</h4><a href="https://t.me/ieltspro" class="text-accent">@ieltspro</a></div>
+        </div>
+        <div class="card">
+            <h3 class="mb-2"><i class="fas fa-paper-plane text-accent"></i> Xabar yuborish</h3>
+            <form onsubmit="event.preventDefault(); showToast('Xabar yuborildi!', 'success'); this.reset();">
+                <div class="grid gap-2" style="grid-template-columns: 1fr 1fr;"><div class="form-group"><label class="form-label">Ism</label><input type="text" class="form-input" required></div><div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" required></div></div>
+                <div class="form-group"><label class="form-label">Mavzu</label><input type="text" class="form-input" required></div>
+                <div class="form-group"><label class="form-label">Xabar</label><textarea class="form-input" rows="4" required></textarea></div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fas fa-paper-plane"></i> Yuborish</button>
+            </form>
+        </div>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
+

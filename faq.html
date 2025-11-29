@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .faq-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden; }
+        .faq-q { padding: 1.25rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+        .faq-q:hover { background: var(--bg-hover); }
+        .faq-q i { color: var(--accent); transition: transform 0.3s; }
+        .faq-item.active .faq-q i { transform: rotate(180deg); }
+        .faq-a { max-height: 0; overflow: hidden; transition: all 0.3s; padding: 0 1.25rem; color: var(--text-muted); }
+        .faq-item.active .faq-a { max-height: 200px; padding: 0 1.25rem 1.25rem; }
+    </style>
+</head>
+<body style="background: var(--bg);">
+    <header class="header"><div class="container"><a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a><a href="index.html" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Orqaga</a></div></header>
+    <div class="container" style="max-width: 800px; padding: 6rem 1.5rem 3rem;">
+        <h1 class="text-center">Ko'p so'raladigan savollar</h1>
+        <p class="text-muted text-center mb-3">IELTS Pro haqida savollar</p>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q"><span>IELTS Pro nima?</span><i class="fas fa-chevron-down"></i></div><div class="faq-a">IELTS imtihoniga tayyorgarlik platformasi. Test simulyatsiyasi, video darslar, AI baholash va jonli darslar mavjud.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q"><span>Bepul rejada nima bor?</span><i class="fas fa-chevron-down"></i></div><div class="faq-a">1 ta to'liq test, 5 ta video dars va 1 ta Writing feedback.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q"><span>Premium narxi qancha?</span><i class="fas fa-chevron-down"></i></div><div class="faq-a">Premium oyiga 199,000 so'm. Cheksiz testlar, barcha videolar va AI feedback.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q"><span>Qanday to'lash mumkin?</span><i class="fas fa-chevron-down"></i></div><div class="faq-a">Click va Payme orqali xavfsiz to'lash mumkin.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('active')"><div class="faq-q"><span>AI scoring qanchalik aniq?</span><i class="fas fa-chevron-down"></i></div><div class="faq-a">AI tizimi IELTS mezonlari asosida 0.5 ball aniqlikda baho beradi.</div></div>
+    </div>
+</body>
+</html>
+

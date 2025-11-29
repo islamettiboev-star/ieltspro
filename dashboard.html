@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .welcome-card { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 16px; padding: 2rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .user-avatar { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), #6366f1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; }
+        .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .action-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .action-card:hover { border-color: var(--accent); transform: translateY(-5px); }
+        .action-icon { width: 56px; height: 56px; margin: 0 auto 1rem; background: rgba(139, 92, 246, 0.1); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--accent); }
+        .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+        .skill-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .skill-item span:first-child { width: 80px; }
+        .skill-bar { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .skill-fill { height: 100%; border-radius: 4px; }
+        .skill-fill.l { background: #06b6d4; }
+        .skill-fill.r { background: #22c55e; }
+        .skill-fill.w { background: #f59e0b; }
+        .skill-fill.s { background: #ef4444; }
+        .test-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg); border-radius: var(--radius); margin-bottom: 0.75rem; }
+        .test-icon { width: 40px; height: 40px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+        .test-score { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+        @media (max-width: 1024px) { .quick-actions { grid-template-columns: repeat(2, 1fr); } .grid-2-1 { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) { .quick-actions { grid-template-columns: 1fr; } .welcome-card { flex-direction: column; text-align: center; gap: 1rem; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a></div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item active"><i class="fas fa-home"></i><span>Dashboard</span></a>
+            <a href="exam.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Testlar</span></a>
+            <a href="videos.html" class="nav-item"><i class="fas fa-video"></i><span>Video darslar</span></a>
+            <a href="live.html" class="nav-item"><i class="fas fa-broadcast-tower"></i><span>Jonli dars</span></a>
+            <a href="materials.html" class="nav-item"><i class="fas fa-folder"></i><span>Materiallar</span></a>
+            <a href="results.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Natijalar</span></a>
+            <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Sozlamalar</span></a>
+            <a href="admin.html" class="nav-item" id="adminNav" style="display:none;"><i class="fas fa-shield-alt"></i><span>Admin</span></a>
+        </nav>
+        <div class="sidebar-footer"><button class="btn btn-ghost w-full" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Chiqish</button></div>
+    </aside>
+
+    <main class="main-content">
+        <div class="welcome-card">
+            <div><h1>Salom, <span id="userName">User</span>! 👋</h1><p class="text-muted">IELTS tayyorgarligingizni davom ettiring</p></div>
+            <div class="user-avatar" id="userAvatar">U</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-file-alt"></i></div><div class="stat-value" id="statTests">0</div><div class="stat-label">Testlar</div></div>
+            <div class="stat-card"><div class="stat-icon green"><i class="fas fa-star"></i></div><div class="stat-value" id="statScore">0.0</div><div class="stat-label">O'rtacha ball</div></div>
+            <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-clock"></i></div><div class="stat-value" id="statHours">0</div><div class="stat-label">Soat</div></div>
+            <div class="stat-card"><div class="stat-icon yellow"><i class="fas fa-trophy"></i></div><div class="stat-value" id="statRank">—</div><div class="stat-label">Reyting</div></div>
+        </div>
+
+        <h2 class="mb-2">Tez harakatlar</h2>
+        <div class="quick-actions">
+            <div class="action-card" onclick="location.href='exam.html'"><div class="action-icon"><i class="fas fa-play"></i></div><h3>Test boshlash</h3><p class="text-muted">Full IELTS test</p></div>
+            <div class="action-card" onclick="location.href='live.html'"><div class="action-icon"><i class="fas fa-video"></i></div><h3>Jonli dars</h3><p class="text-muted">Speaking practice</p></div>
+            <div class="action-card" onclick="location.href='videos.html'"><div class="action-icon"><i class="fas fa-book"></i></div><h3>Video darslar</h3><p class="text-muted">500+ videolar</p></div>
+            <div class="action-card" onclick="location.href='materials.html'"><div class="action-icon"><i class="fas fa-download"></i></div><h3>Materiallar</h3><p class="text-muted">PDF, Audio</p></div>
+        </div>
+
+        <div class="grid-2-1">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-line"></i> Progress</h3></div>
+                <div class="skill-item"><span>Listening</span><div class="skill-bar"><div class="skill-fill l" id="progL" style="width:0%"></div></div><span id="scoreL">0.0</span></div>
+                <div class="skill-item"><span>Reading</span><div class="skill-bar"><div class="skill-fill r" id="progR" style="width:0%"></div></div><span id="scoreR">0.0</span></div>
+                <div class="skill-item"><span>Writing</span><div class="skill-bar"><div class="skill-fill w" id="progW" style="width:0%"></div></div><span id="scoreW">0.0</span></div>
+                <div class="skill-item"><span>Speaking</span><div class="skill-bar"><div class="skill-fill s" id="progS" style="width:0%"></div></div><span id="scoreS">0.0</span></div>
+                <h4 class="mt-3 mb-1">Oxirgi testlar</h4>
+                <div id="testHistory"><p class="text-muted text-center">Hali test topshirmadingiz</p></div>
+            </div>
+            <div>
+                <div class="card mb-2" id="premiumCard">
+                    <div class="text-center"><i class="fas fa-crown text-accent" style="font-size: 2rem; margin-bottom: 1rem;"></i><h3>Premium ga o'ting</h3><p class="text-muted" style="font-size: 0.9rem;">Cheksiz testlar va AI feedback</p><button class="btn btn-primary w-full mt-2" onclick="location.href='index.html#pricing'">Premium olish</button></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-broadcast-tower"></i> Jonli darslar</h3></div>
+                    <div id="liveSessions"><p class="text-muted text-center">Hozircha jonli dars yo'q</p></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant">
+        <div class="ai-panel" id="aiPanel">
+            <div class="ai-header"><div class="ai-avatar"><i class="fas fa-robot"></i></div><div><h4>AI Yordamchi</h4><span class="text-muted" style="font-size: 0.8rem;">IELTS bo'yicha savol bering</span></div></div>
+            <div class="ai-messages" id="aiMessages"><div class="ai-message bot">Salom! Bugun qanday yordam bera olaman?</div></div>
+            <div class="ai-controls"><button id="voiceMode" class="active" onclick="setAIMode('voice')"><i class="fas fa-volume-up"></i> Ovozli</button><button id="textMode" onclick="setAIMode('text')"><i class="fas fa-keyboard"></i> Matnli</button></div>
+            <div class="ai-input"><input type="text" id="aiInput" placeholder="Savol yozing..." onkeypress="if(event.key==='Enter')sendAI()"><button onclick="sendAI()"><i class="fas fa-paper-plane"></i></button></div>
+        </div>
+        <button class="ai-toggle" onclick="toggleAI()"><i class="fas fa-robot"></i></button>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let user = null;
+        let aiVoiceMode = true;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            user = Auth.getUser();
+            if (!user) { window.location.href = 'index.html'; return; }
+            loadUserData();
+            loadStats();
+            loadTestHistory();
+            loadLiveSessions();
+        });
+
+        function loadUserData() {
+            document.getElementById('userName').textContent = user.name?.split(' ')[0] || 'User';
+            document.getElementById('userAvatar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+            if (Auth.isAdmin()) document.getElementById('adminNav').style.display = 'flex';
+            if (user.isPremium) document.getElementById('premiumCard').innerHTML = '<div class="text-center"><i class="fas fa-crown" style="font-size: 2rem; color: gold; margin-bottom: 1rem;"></i><h3>Premium Faol</h3><p class="text-muted">Barcha imkoniyatlar ochiq</p></div>';
+        }
+
+        function loadStats() {
+            const tests = Tests.getByUser(user.id, 100);
+            const scores = tests.map(t => parseFloat(t.overall) || 0);
+            const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+            document.getElementById('statTests').textContent = tests.length;
+            document.getElementById('statScore').textContent = avg;
+            document.getElementById('statHours').textContent = Math.round(tests.length * 2.75);
+        }
+
+        function loadTestHistory() {
+            const tests = Tests.getByUser(user.id, 5);
+            const container = document.getElementById('testHistory');
+            
+            if (!tests.length) { container.innerHTML = '<p class="text-muted text-center">Hali test topshirmadingiz</p>'; return; }
+            
+            container.innerHTML = tests.map(t => `
+                <div class="test-item">
+                    <div class="test-icon"><i class="fas fa-file-alt"></i></div>
+                    <div style="flex:1"><strong>${t.type || 'Full Test'}</strong><br><small class="text-muted">${new Date(t.createdAt).toLocaleDateString('uz')}</small></div>
+                    <span class="test-score">${t.overall || '—'}</span>
+                </div>
+            `).join('');
+            
+            // Update skill progress
+            const latest = tests[0];
+            if (latest) {
+                ['L', 'R', 'W', 'S'].forEach((s, i) => {
+                    const key = ['listening', 'reading', 'writing', 'speaking'][i];
+                    const score = parseFloat(latest[key]) || 0;
+                    document.getElementById('prog' + s).style.width = (score / 9 * 100) + '%';
+                    document.getElementById('score' + s).textContent = score.toFixed(1);
+                });
+            }
+        }
+
+        function loadLiveSessions() {
+            const sessions = LiveSession.getActive();
+            const container = document.getElementById('liveSessions');
+            
+            if (!sessions.length) { container.innerHTML = '<p class="text-muted text-center">Hozircha jonli dars yo\'q</p>'; return; }
+            
+            container.innerHTML = sessions.map(s => `
+                <div class="test-item">
+                    <span class="badge badge-success"><i class="fas fa-circle" style="font-size: 8px;"></i></span>
+                    <div style="flex:1"><strong>${s.name}</strong><br><small class="text-muted">${s.participants?.length || 0} ishtirokchi</small></div>
+                    <button class="btn btn-sm btn-primary" onclick="joinSession('${s.code}')"><i class="fas fa-play"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function joinSession(code) {
+            window.location.href = 'live.html?code=' + code;
+        }
+
+        // AI
+        function toggleAI() { document.getElementById('aiPanel').classList.toggle('active'); }
+        function setAIMode(mode) {
+            aiVoiceMode = mode === 'voice';
+            document.getElementById('voiceMode').classList.toggle('active', aiVoiceMode);
+            document.getElementById('textMode').classList.toggle('active', !aiVoiceMode);
+        }
+        async function sendAI() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            if (!message) return;
+            const messagesDiv = document.getElementById('aiMessages');
+            messagesDiv.innerHTML += `<div class="ai-message user">${message}</div>`;
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            const response = await AI.chat(message);
+            messagesDiv.innerHTML += `<div class="ai-message bot">${response.text}</div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            if (aiVoiceMode) AI.speak(response.text);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sozlamalar - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 900px; }
+        .avatar-section { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .avatar-lg { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), #6366f1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; }
+        @media (max-width: 768px) { .settings-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a></div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+            <a href="exam.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Testlar</span></a>
+            <a href="videos.html" class="nav-item"><i class="fas fa-video"></i><span>Video darslar</span></a>
+            <a href="live.html" class="nav-item"><i class="fas fa-broadcast-tower"></i><span>Jonli dars</span></a>
+            <a href="materials.html" class="nav-item"><i class="fas fa-folder"></i><span>Materiallar</span></a>
+            <a href="results.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Natijalar</span></a>
+            <a href="settings.html" class="nav-item active"><i class="fas fa-cog"></i><span>Sozlamalar</span></a>
+        </nav>
+        <div class="sidebar-footer"><button class="btn btn-ghost w-full" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Chiqish</button></div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar"><button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button><h1 class="page-title">Sozlamalar</h1></div>
+
+        <div class="settings-grid">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-user"></i> Profil</h3></div>
+                <div class="avatar-section"><div class="avatar-lg" id="avatarDisplay">U</div><div><button class="btn btn-secondary btn-sm"><i class="fas fa-camera"></i> Rasm o'zgartirish</button></div></div>
+                <div class="form-group"><label class="form-label">Ism</label><input type="text" class="form-input" id="userName"></div>
+                <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="userEmail" readonly style="opacity: 0.7;"></div>
+                <div class="form-group"><label class="form-label">Telefon</label><input type="tel" class="form-input" id="userPhone" placeholder="+998901234567"></div>
+                <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Saqlash</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-crown"></i> Obuna</h3></div>
+                <div id="subscriptionInfo"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-bell"></i> Bildirishnomalar</h3></div>
+                <div class="toggle-row"><div class="toggle-info"><h4>Email bildirishnomalar</h4><p>Yangiliklar haqida xabar</p></div><label class="toggle"><input type="checkbox" id="emailNotif" checked><span class="toggle-slider"></span></label></div>
+                <div class="toggle-row"><div class="toggle-info"><h4>Test eslatmalari</h4><p>Kunlik mashq eslatmasi</p></div><label class="toggle"><input type="checkbox" id="testReminder" checked><span class="toggle-slider"></span></label></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-shield-alt"></i> Xavfsizlik</h3></div>
+                <div class="form-group"><label class="form-label">Joriy parol</label><input type="password" class="form-input" id="currentPass"></div>
+                <div class="form-group"><label class="form-label">Yangi parol</label><input type="password" class="form-input" id="newPass"></div>
+                <button class="btn btn-primary" onclick="changePassword()"><i class="fas fa-key"></i> O'zgartirish</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        let user = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            user = Auth.getUser();
+            if (!user) { window.location.href = 'index.html'; return; }
+            loadUserData();
+        });
+
+        function loadUserData() {
+            document.getElementById('userName').value = user.name || '';
+            document.getElementById('userEmail').value = user.email || '';
+            document.getElementById('userPhone').value = user.phone || '';
+            document.getElementById('avatarDisplay').textContent = (user.name || 'U').charAt(0).toUpperCase();
+
+            const subDiv = document.getElementById('subscriptionInfo');
+            if (user.isPremium) {
+                subDiv.innerHTML = '<div class="text-center"><i class="fas fa-crown" style="font-size: 2rem; color: gold; margin-bottom: 1rem;"></i><h3>Premium Faol</h3><p class="text-muted">Barcha imkoniyatlar ochiq</p></div>';
+            } else {
+                subDiv.innerHTML = '<div class="text-center"><p class="text-muted mb-2">Premium ga o\'ting va cheksiz imkoniyatlardan foydalaning</p><button class="btn btn-primary" onclick="location.href=\'index.html#pricing\'"><i class="fas fa-crown"></i> Premium olish</button></div>';
+            }
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            Auth.updateUser({ name, phone });
+            user = Auth.getUser();
+            loadUserData();
+            showToast('Profil saqlandi!', 'success');
+        }
+
+        function changePassword() {
+            const newPass = document.getElementById('newPass').value;
+            if (newPass.length < 6) { showToast('Parol kamida 6 ta belgi', 'error'); return; }
+            showToast('Parol o\'zgartirildi!', 'success');
+            document.getElementById('currentPass').value = '';
+            document.getElementById('newPass').value = '';
+        }
+    </script>
+</body>
+</html>
+

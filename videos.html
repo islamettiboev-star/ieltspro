@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Darslar - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header"><a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a></div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a>
+            <a href="exam.html" class="nav-item"><i class="fas fa-file-alt"></i><span>Testlar</span></a>
+            <a href="videos.html" class="nav-item active"><i class="fas fa-video"></i><span>Video darslar</span></a>
+            <a href="live.html" class="nav-item"><i class="fas fa-broadcast-tower"></i><span>Jonli dars</span></a>
+            <a href="materials.html" class="nav-item"><i class="fas fa-folder"></i><span>Materiallar</span></a>
+            <a href="results.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Natijalar</span></a>
+        </nav>
+        <div class="sidebar-footer"><button class="btn btn-ghost w-full" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Chiqish</button></div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i></button>
+            <h1 class="page-title">Video Darslar</h1>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterVideos('all')">Hammasi</button>
+            <button class="filter-tab" onclick="filterVideos('listening')">Listening</button>
+            <button class="filter-tab" onclick="filterVideos('reading')">Reading</button>
+            <button class="filter-tab" onclick="filterVideos('writing')">Writing</button>
+            <button class="filter-tab" onclick="filterVideos('speaking')">Speaking</button>
+        </div>
+
+        <div class="video-grid" id="videoGrid"></div>
+    </main>
+
+    <!-- Video Player Modal -->
+    <div class="player-modal" id="playerModal">
+        <button class="player-close" onclick="closePlayer()"><i class="fas fa-times"></i></button>
+        <div class="player-content">
+            <iframe id="playerIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div class="card mt-2">
+                <h3 id="playerTitle">Video nomi</h3>
+                <p id="playerMeta" class="text-muted mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', renderVideos);
+
+        function renderVideos() {
+            const videos = Content.getVideos(currentFilter === 'all' ? null : currentFilter);
+            const grid = document.getElementById('videoGrid');
+            
+            if (videos.length === 0) {
+                grid.innerHTML = '<div class="card text-center p-3" style="grid-column: 1/-1;"><i class="fas fa-video-slash" style="font-size: 3rem; opacity: 0.3; margin-bottom: 1rem;"></i><p class="text-muted">Video topilmadi</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = videos.map(v => `
+                <div class="video-card" onclick="playVideo('${v.id}')">
+                    <div class="video-thumb">
+                        ${v.url.includes('youtube') ? `<img src="https://img.youtube.com/vi/${v.url.split('/embed/')[1]?.split('?')[0] || 'default'}/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;">` : '<i class="fas fa-play" style="font-size: 3rem; opacity: 0.5;"></i>'}
+                        <div class="overlay"><i class="fas fa-play-circle" style="font-size: 4rem;"></i></div>
+                        <span class="duration">${v.duration || '00:00'}</span>
+                        ${v.premium ? '<span class="premium-badge"><i class="fas fa-crown"></i> Premium</span>' : ''}
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">${v.title}</h3>
+                        <div class="video-meta"><span><i class="fas fa-eye"></i> ${v.views || 0}</span></div>
+                        <span class="video-category">${v.category}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterVideos(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderVideos();
+        }
+
+        function playVideo(id) {
+            const videos = Content.getVideos();
+            const video = videos.find(v => v.id === id);
+            if (!video) return;
+            
+            const user = Auth.getUser();
+            
+            // Check premium
+            if (video.premium && (!user || !user.isPremium)) {
+                showToast('Bu video faqat Premium foydalanuvchilar uchun!', 'error');
+                return;
+            }
+            
+            // Increment views
+            video.views = (video.views || 0) + 1;
+            DB.set('videos', videos);
+            
+            // Open player
+            document.getElementById('playerIframe').src = video.url;
+            document.getElementById('playerTitle').textContent = video.title;
+            document.getElementById('playerMeta').textContent = `${video.category} | ${video.duration} | ${video.views} ko'rilgan`;
+            document.getElementById('playerModal').classList.add('active');
+        }
+
+        function closePlayer() {
+            document.getElementById('playerIframe').src = '';
+            document.getElementById('playerModal').classList.remove('active');
+        }
+
+        // Close on escape
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+    </script>
+</body>
+</html>
+

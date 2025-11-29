@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jonli Dars - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .live-container { min-height: 100vh; display: flex; flex-direction: column; }
+        .live-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+        .live-dot { width: 12px; height: 12px; background: var(--error); border-radius: 50%; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .live-main { flex: 1; display: grid; grid-template-columns: 1fr 350px; gap: 1rem; padding: 1rem; }
+        .video-area { background: #000; border-radius: var(--radius); position: relative; aspect-ratio: 16/9; }
+        .video-grid { display: grid; gap: 0.5rem; height: 100%; padding: 0.5rem; }
+        .video-grid.single { grid-template-columns: 1fr; }
+        .video-tile { background: var(--bg-card); border-radius: var(--radius); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .video-tile video { width: 100%; height: 100%; object-fit: cover; }
+        .video-tile .avatar { width: 80px; height: 80px; background: linear-gradient(135deg, var(--accent), #6366f1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 600; }
+        .video-tile .name { position: absolute; bottom: 0.5rem; left: 0.5rem; padding: 0.25rem 0.5rem; background: rgba(0,0,0,0.7); border-radius: 4px; font-size: 0.85rem; }
+        .controls-bar { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.5rem; padding: 0.75rem; background: rgba(0,0,0,0.8); border-radius: 50px; }
+        .control-btn { width: 48px; height: 48px; background: var(--bg-card); border: none; border-radius: 50%; color: white; font-size: 1.1rem; cursor: pointer; transition: 0.2s; }
+        .control-btn:hover { background: var(--bg-hover); }
+        .control-btn.active, .control-btn.end { background: var(--error); }
+        .side-panel { display: flex; flex-direction: column; gap: 1rem; }
+        .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .panel-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .participant-list { max-height: 200px; overflow-y: auto; }
+        .participant { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; }
+        .participant:hover { background: var(--bg-hover); }
+        .participant .avatar-sm { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .participant-actions { display: flex; gap: 0.25rem; }
+        .participant-actions button { width: 28px; height: 28px; background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; }
+        .participant-actions button:hover { background: var(--bg-hover); color: var(--text); }
+        .participant-actions button.danger:hover { background: var(--error); color: white; border-color: var(--error); }
+        .chat-panel { flex: 1; display: flex; flex-direction: column; }
+        .chat-messages { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; max-height: 300px; }
+        .chat-message .sender { font-size: 0.8rem; color: var(--accent); margin-bottom: 0.25rem; }
+        .chat-message .text { padding: 0.5rem 0.75rem; background: var(--bg); border-radius: var(--radius); font-size: 0.9rem; }
+        .chat-message.own { align-self: flex-end; }
+        .chat-message.own .text { background: var(--accent); }
+        .chat-input { display: flex; gap: 0.5rem; padding: 1rem; border-top: 1px solid var(--border); }
+        .chat-input input { flex: 1; padding: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); }
+        .chat-input button { width: 44px; height: 44px; background: var(--accent); border: none; border-radius: var(--radius); color: white; cursor: pointer; }
+        
+        .join-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 100; }
+        .join-screen.hidden { display: none; }
+        .join-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; width: 90%; max-width: 450px; text-align: center; }
+        .preview-video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: var(--radius); margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .preview-video video { width: 100%; height: 100%; object-fit: cover; }
+        .device-toggles { display: flex; justify-content: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .device-toggle { width: 56px; height: 56px; background: var(--bg); border: 1px solid var(--border); border-radius: 50%; color: var(--text); font-size: 1.25rem; cursor: pointer; }
+        .device-toggle:hover { border-color: var(--accent); }
+        .device-toggle.off { background: var(--error); border-color: var(--error); }
+        
+        @media (max-width: 1024px) { .live-main { grid-template-columns: 1fr; } .side-panel { display: none; } }
+    </style>
+</head>
+<body>
+    <!-- Join Screen -->
+    <div class="join-screen" id="joinScreen">
+        <div class="join-card">
+            <h1><i class="fas fa-video text-accent"></i> Jonli darsga qo'shilish</h1>
+            <p class="text-muted mb-2">Kamera va mikrofoningizni tekshiring</p>
+            <div class="preview-video" id="previewVideo"><video id="localPreview" autoplay muted playsinline></video></div>
+            <div class="device-toggles">
+                <button class="device-toggle" id="toggleMicPre" onclick="toggleMicPreview()"><i class="fas fa-microphone"></i></button>
+                <button class="device-toggle" id="toggleCamPre" onclick="toggleCamPreview()"><i class="fas fa-video"></i></button>
+            </div>
+            <div class="form-group text-left"><label class="form-label">Invite kodi</label><input type="text" class="form-input" id="inviteCode" placeholder="XXXXXX" style="text-align: center; font-size: 1.25rem; letter-spacing: 0.5rem;"></div>
+            <button class="btn btn-primary btn-lg w-full mt-2" onclick="joinRoom()"><i class="fas fa-video"></i> Qo'shilish</button>
+            <a href="dashboard.html" class="btn btn-ghost w-full mt-1"><i class="fas fa-arrow-left"></i> Orqaga</a>
+        </div>
+    </div>
+
+    <!-- Main Room -->
+    <div class="live-container" id="liveRoom" style="display: none;">
+        <header class="live-header">
+            <div class="flex items-center gap-2">
+                <button class="back-btn" onclick="leaveRoom()"><i class="fas fa-arrow-left"></i></button>
+                <div class="live-dot"></div>
+                <span id="roomTitle">Speaking Practice</span>
+                <span class="text-muted">|</span>
+                <span id="duration">00:00</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="participantCount">1 ishtirokchi</span>
+                <button class="btn btn-ghost" onclick="copyInvite()"><i class="fas fa-link"></i> Link</button>
+            </div>
+        </header>
+
+        <div class="live-main">
+            <div class="video-area">
+                <div class="video-grid single" id="videoGrid">
+                    <div class="video-tile"><video id="localVideo" autoplay muted playsinline></video><span class="name">Siz</span></div>
+                </div>
+                <div class="controls-bar">
+                    <button class="control-btn" id="micBtn" onclick="toggleMic()"><i class="fas fa-microphone"></i></button>
+                    <button class="control-btn" id="camBtn" onclick="toggleCam()"><i class="fas fa-video"></i></button>
+                    <button class="control-btn" onclick="shareScreen()"><i class="fas fa-desktop"></i></button>
+                    <button class="control-btn end" onclick="leaveRoom()"><i class="fas fa-phone-slash"></i></button>
+                </div>
+            </div>
+
+            <div class="side-panel">
+                <div class="panel">
+                    <div class="panel-header"><h4><i class="fas fa-users"></i> Ishtirokchilar</h4><span id="participantBadge">1</span></div>
+                    <div class="participant-list" id="participantList">
+                        <div class="participant"><div class="avatar-sm">S</div><span style="flex:1">Siz</span><span class="badge badge-purple">Host</span></div>
+                    </div>
+                </div>
+                <div class="panel chat-panel">
+                    <div class="panel-header"><h4><i class="fas fa-comment"></i> Chat</h4></div>
+                    <div class="chat-messages" id="chatMessages"><div class="chat-message"><div class="sender">Tizim</div><div class="text">Jonli darsga xush kelibsiz!</div></div></div>
+                    <div class="chat-input"><input type="text" id="chatInput" placeholder="Xabar..." onkeypress="if(event.key==='Enter')sendChat()"><button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let localStream = null;
+        let isMicOn = true, isCamOn = true;
+        let duration = 0, durationInterval = null;
+        let currentSession = null;
+        let isHost = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check URL params
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+            const sessionId = params.get('session');
+            
+            if (code) document.getElementById('inviteCode').value = code;
+            if (sessionId) {
+                const sessions = DB.get('sessions') || [];
+                currentSession = sessions.find(s => s.id === sessionId);
+                if (currentSession) {
+                    isHost = true;
+                    document.getElementById('inviteCode').value = currentSession.code;
+                }
+            }
+            
+            initPreview();
+        });
+
+        async function initPreview() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('localPreview').srcObject = localStream;
+            } catch (e) {
+                console.log('Media error:', e);
+                showToast('Kamera/mikrofon ruxsati kerak', 'error');
+            }
+        }
+
+        function toggleMicPreview() {
+            isMicOn = !isMicOn;
+            if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = isMicOn);
+            document.getElementById('toggleMicPre').classList.toggle('off', !isMicOn);
+            document.getElementById('toggleMicPre').innerHTML = `<i class="fas fa-microphone${isMicOn ? '' : '-slash'}"></i>`;
+        }
+
+        function toggleCamPreview() {
+            isCamOn = !isCamOn;
+            if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = isCamOn);
+            document.getElementById('toggleCamPre').classList.toggle('off', !isCamOn);
+            document.getElementById('toggleCamPre').innerHTML = `<i class="fas fa-video${isCamOn ? '' : '-slash'}"></i>`;
+        }
+
+        function joinRoom() {
+            const user = Auth.getUser();
+            if (!user) { showToast('Avval tizimga kiring', 'error'); window.location.href = 'index.html'; return; }
+            
+            const code = document.getElementById('inviteCode').value.trim().toUpperCase();
+            
+            if (!code) { showToast('Invite kodini kiriting', 'error'); return; }
+            
+            // Try to join session
+            const result = LiveSession.join(code);
+            
+            if (!result.success) {
+                showToast(result.error, 'error');
+                return;
+            }
+            
+            currentSession = result.session;
+            isHost = currentSession.hostId === user.id;
+            
+            // Enter room
+            document.getElementById('joinScreen').classList.add('hidden');
+            document.getElementById('liveRoom').style.display = 'flex';
+            document.getElementById('localVideo').srcObject = localStream;
+            document.getElementById('roomTitle').textContent = currentSession.name;
+            
+            startDurationTimer();
+            updateControls();
+            loadParticipants();
+        }
+
+        function startDurationTimer() {
+            durationInterval = setInterval(() => {
+                duration++;
+                const mins = Math.floor(duration / 60).toString().padStart(2, '0');
+                const secs = (duration % 60).toString().padStart(2, '0');
+                document.getElementById('duration').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function loadParticipants() {
+            if (!currentSession) return;
+            
+            const sessions = DB.get('sessions') || [];
+            const session = sessions.find(s => s.id === currentSession.id);
+            if (!session) return;
+            
+            currentSession = session;
+            const user = Auth.getUser();
+            
+            document.getElementById('participantCount').textContent = session.participants.length + ' ishtirokchi';
+            document.getElementById('participantBadge').textContent = session.participants.length;
+            
+            document.getElementById('participantList').innerHTML = session.participants.map(p => `
+                <div class="participant">
+                    <div class="avatar-sm">${p.name.charAt(0)}</div>
+                    <span style="flex:1">${p.name}</span>
+                    ${p.id === session.hostId ? '<span class="badge badge-purple">Host</span>' : ''}
+                    ${isHost && p.id !== user.id ? `
+                        <div class="participant-actions">
+                            <button onclick="toggleParticipantMic('${p.id}')" title="Mikrofon"><i class="fas fa-microphone${p.isMuted ? '-slash' : ''}"></i></button>
+                            <button class="danger" onclick="kickParticipant('${p.id}')" title="Chiqarish"><i class="fas fa-user-slash"></i></button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleParticipantMic(userId) {
+            LiveSession.toggleParticipant(currentSession.id, userId, 'isMuted');
+            loadParticipants();
+            showToast('Ishtirokchi mikrofoni o\'zgartirildi', 'info');
+        }
+
+        function kickParticipant(userId) {
+            if (!confirm('Bu ishtirokchini chiqarmoqchimisiz?')) return;
+            LiveSession.kick(currentSession.id, oderId);
+            loadParticipants();
+            showToast('Ishtirokchi chiqarildi', 'success');
+        }
+
+        function toggleMic() {
+            isMicOn = !isMicOn;
+            if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = isMicOn);
+            updateControls();
+        }
+
+        function toggleCam() {
+            isCamOn = !isCamOn;
+            if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = isCamOn);
+            updateControls();
+        }
+
+        function updateControls() {
+            document.getElementById('micBtn').classList.toggle('active', !isMicOn);
+            document.getElementById('micBtn').innerHTML = `<i class="fas fa-microphone${isMicOn ? '' : '-slash'}"></i>`;
+            document.getElementById('camBtn').classList.toggle('active', !isCamOn);
+            document.getElementById('camBtn').innerHTML = `<i class="fas fa-video${isCamOn ? '' : '-slash'}"></i>`;
+        }
+
+        async function shareScreen() {
+            try {
+                const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                document.getElementById('localVideo').srcObject = screenStream;
+                screenStream.getVideoTracks()[0].onended = () => {
+                    document.getElementById('localVideo').srcObject = localStream;
+                };
+            } catch (e) { console.log('Screen share error:', e); }
+        }
+
+        function copyInvite() {
+            const code = currentSession?.code || document.getElementById('inviteCode').value;
+            navigator.clipboard.writeText(code);
+            showToast('Kod nusxalandi: ' + code, 'success');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const user = Auth.getUser();
+            document.getElementById('chatMessages').innerHTML += `<div class="chat-message own"><div class="sender">${user?.name || 'Siz'}</div><div class="text">${text}</div></div>`;
+            input.value = '';
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function leaveRoom() {
+            if (!confirm('Darsdan chiqmoqchimisiz?')) return;
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            if (durationInterval) clearInterval(durationInterval);
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
+

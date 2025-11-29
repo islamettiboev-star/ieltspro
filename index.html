@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Pro - Professional IELTS Tayyorgarlik</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 80px; background: radial-gradient(ellipse at top right, rgba(139, 92, 246, 0.15) 0%, transparent 50%), radial-gradient(ellipse at bottom left, rgba(99, 102, 241, 0.1) 0%, transparent 50%), var(--bg); }
+        .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 50px; font-size: 0.85rem; color: var(--accent-light); margin-bottom: 1.5rem; }
+        .hero h1 { font-size: 3rem; line-height: 1.1; margin-bottom: 1.5rem; }
+        .hero p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; }
+        .hero-stats { display: flex; gap: 2rem; margin-top: 3rem; }
+        .hero-stat-value { font-size: 2rem; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+        .hero-visual { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+        .skill-bar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .skill-bar span { width: 80px; font-size: 0.9rem; }
+        .skill-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .skill-fill { height: 100%; border-radius: 4px; }
+        .skill-fill.l { background: #06b6d4; width: 75%; }
+        .skill-fill.r { background: #22c55e; width: 68%; }
+        .skill-fill.w { background: #f59e0b; width: 60%; }
+        .skill-fill.s { background: #ef4444; width: 55%; }
+        
+        .features { padding: 6rem 0; background: var(--bg-card); }
+        .section-title { text-align: center; margin-bottom: 3rem; }
+        .section-title h2 { margin-bottom: 1rem; }
+        .section-title p { color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .feature-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; cursor: pointer; transition: all 0.3s; }
+        .feature-card:hover { border-color: var(--accent); transform: translateY(-5px); }
+        .feature-icon { width: 50px; height: 50px; background: rgba(139, 92, 246, 0.1); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: var(--accent); margin-bottom: 1rem; }
+        .feature-card h3 { margin-bottom: 0.5rem; }
+        .feature-card p { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .pricing { padding: 6rem 0; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; max-width: 800px; margin: 0 auto; }
+        .pricing-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; position: relative; }
+        .pricing-card.popular { border-color: var(--accent); box-shadow: 0 0 40px rgba(139, 92, 246, 0.2); }
+        .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); padding: 0.4rem 1rem; background: linear-gradient(135deg, var(--accent), #6366f1); border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .pricing-header { text-align: center; margin-bottom: 2rem; }
+        .pricing-price { font-size: 3rem; font-weight: 700; font-family: var(--mono); }
+        .pricing-price span { font-size: 1rem; color: var(--text-muted); }
+        .pricing-features { list-style: none; margin-bottom: 2rem; }
+        .pricing-features li { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .pricing-features li i { color: var(--success); }
+        .pricing-features li.disabled { color: var(--text-muted); text-decoration: line-through; }
+        .pricing-features li.disabled i { color: var(--text-muted); }
+        
+        .footer { padding: 4rem 0 2rem; background: var(--bg-card); border-top: 1px solid var(--border); }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+        .footer-brand p { color: var(--text-muted); margin: 1rem 0; font-size: 0.9rem; }
+        .footer-social { display: flex; gap: 0.75rem; }
+        .footer-social a { width: 40px; height: 40px; background: var(--bg); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: var(--text-muted); transition: 0.2s; }
+        .footer-social a:hover { background: var(--accent); color: white; }
+        .footer-links h4 { margin-bottom: 1rem; }
+        .footer-links a { display: block; padding: 0.4rem 0; color: var(--text-muted); font-size: 0.9rem; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom { padding-top: 2rem; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+        
+        @media (max-width: 1024px) { .hero-grid, .features-grid, .footer-grid { grid-template-columns: 1fr; } .hero-visual { display: none; } .features-grid { grid-template-columns: repeat(2, 1fr); } .pricing-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) { .features-grid { grid-template-columns: 1fr; } .footer-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a>
+            <nav class="nav">
+                <a href="#features" class="nav-link">Imkoniyatlar</a>
+                <a href="#pricing" class="nav-link">Narxlar</a>
+                <a href="contact.html" class="nav-link">Bog'lanish</a>
+            </nav>
+            <div class="flex gap-2">
+                <button class="btn btn-ghost" onclick="openModal('loginModal')">Kirish</button>
+                <button class="btn btn-primary" onclick="openModal('registerModal')">Boshlash</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div>
+                    <div class="hero-badge"><i class="fas fa-star"></i> #1 IELTS Platform</div>
+                    <h1><span class="text-gradient">IELTS</span> Imtihoniga<br>Professional Tayyorgarlik</h1>
+                    <p>AI-powered scoring, real exam simulation, jonli darslar va 500+ video bilan IELTS ballingizni oshiring.</p>
+                    <div class="flex gap-2">
+                        <button class="btn btn-primary btn-lg" onclick="openModal('registerModal')"><i class="fas fa-rocket"></i> Bepul boshlash</button>
+                        <a href="exam.html" class="btn btn-secondary btn-lg"><i class="fas fa-play"></i> Demo test</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div><div class="hero-stat-value">50K+</div><div class="text-muted">Foydalanuvchilar</div></div>
+                        <div><div class="hero-stat-value">8.5</div><div class="text-muted">O'rtacha ball</div></div>
+                        <div><div class="hero-stat-value">500+</div><div class="text-muted">Video darslar</div></div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="flex justify-between items-center mb-2"><h3>IELTS Progress</h3><span class="badge badge-success"><i class="fas fa-circle" style="font-size: 8px;"></i> LIVE</span></div>
+                    <div class="skill-bar"><span>Listening</span><div class="skill-track"><div class="skill-fill l"></div></div><span>7.5</span></div>
+                    <div class="skill-bar"><span>Reading</span><div class="skill-track"><div class="skill-fill r"></div></div><span>7.0</span></div>
+                    <div class="skill-bar"><span>Writing</span><div class="skill-track"><div class="skill-fill w"></div></div><span>6.5</span></div>
+                    <div class="skill-bar"><span>Speaking</span><div class="skill-track"><div class="skill-fill s"></div></div><span>6.0</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Nima uchun <span class="text-gradient">IELTSPro</span>?</h2>
+                <p>Eng zamonaviy texnologiyalar bilan IELTS tayyorgarligini osonlashtiring</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" onclick="handleFeatureClick('ai')">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <h3>AI Scoring</h3>
+                    <p>Gemini va GPT asosida Writing va Speaking uchun instant feedback oling</p>
+                </div>
+                <div class="feature-card" onclick="handleFeatureClick('videos')">
+                    <div class="feature-icon"><i class="fas fa-video"></i></div>
+                    <h3>Video Darslar</h3>
+                    <p>500+ professional video darslar barcha skill uchun</p>
+                </div>
+                <div class="feature-card" onclick="handleFeatureClick('live')">
+                    <div class="feature-icon"><i class="fas fa-broadcast-tower"></i></div>
+                    <h3>Jonli Efirlar</h3>
+                    <p>Zoom kabi jonli darslar va Speaking practice</p>
+                </div>
+                <div class="feature-card" onclick="handleFeatureClick('exam')">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Anti-Cheat</h3>
+                    <p>Haqiqiy IELTS muhitini simulyatsiya qiluvchi tizim</p>
+                </div>
+                <div class="feature-card" onclick="handleFeatureClick('results')">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Analytics</h3>
+                    <p>Batafsil statistika va progress tracking</p>
+                </div>
+                <div class="feature-card" onclick="handleFeatureClick('ai-voice')">
+                    <div class="feature-icon"><i class="fas fa-microphone"></i></div>
+                    <h3>Voice AI</h3>
+                    <p>Ovozli yordamchi har bir savolda yordam beradi</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="section-title">
+                <h2>Narxlar</h2>
+                <p>Sizga mos rejani tanlang</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="pricing-header"><h3>Bepul</h3><div class="pricing-price">0 <span>so'm</span></div></div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 1 ta to'liq test</li>
+                        <li><i class="fas fa-check"></i> 5 ta video dars</li>
+                        <li><i class="fas fa-check"></i> 1 ta Writing feedback</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Cheksiz testlar</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Jonli efirlar</li>
+                    </ul>
+                    <button class="btn btn-secondary w-full" onclick="openModal('registerModal')">Bepul boshlash</button>
+                </div>
+                <div class="pricing-card popular">
+                    <span class="popular-badge">Mashhur</span>
+                    <div class="pricing-header"><h3>Premium</h3><div class="pricing-price">199K <span>so'm/oy</span></div></div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Cheksiz testlar</li>
+                        <li><i class="fas fa-check"></i> Barcha video darslar</li>
+                        <li><i class="fas fa-check"></i> Cheksiz AI feedback</li>
+                        <li><i class="fas fa-check"></i> Jonli efirlar</li>
+                        <li><i class="fas fa-check"></i> AI Speaking practice</li>
+                    </ul>
+                    <button class="btn btn-primary w-full" onclick="handlePremiumClick()"><i class="fas fa-crown"></i> Premium olish</button>
+                </div>
+            </div>
+            <div class="text-center mt-3 text-muted">To'lov: <span class="text-accent">Click</span> | <span class="text-accent">Payme</span> | <span class="text-accent">Karta</span></div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo"><i class="fas fa-graduation-cap"></i> IELTS<span>Pro</span></a>
+                    <p>Professional IELTS tayyorgarlik platformasi. AI-powered scoring va real exam simulation.</p>
+                    <div class="footer-social">
+                        <a href="https://t.me/ieltspro" target="_blank"><i class="fab fa-telegram"></i></a>
+                        <a href="https://instagram.com/ieltspro" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="https://youtube.com/@ieltspro" target="_blank"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links"><h4>Sahifalar</h4><a href="videos.html">Video darslar</a><a href="live.html">Jonli efir</a><a href="materials.html">Materiallar</a></div>
+                <div class="footer-links"><h4>Yordam</h4><a href="faq.html">FAQ</a><a href="contact.html">Bog'lanish</a><a href="support.html">Qo'llab-quvvatlash</a></div>
+                <div class="footer-links"><h4>Huquqiy</h4><a href="privacy.html">Maxfiylik</a><a href="terms.html">Shartlar</a><a href="refund.html">Qaytarish</a></div>
+            </div>
+            <div class="footer-bottom">&copy; 2024 IELTS Pro. Barcha huquqlar himoyalangan.</div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-overlay" onclick="closeModal('loginModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+            <div class="text-center mb-3"><h2>Kirish</h2><p class="text-muted">IELTS Pro platformasiga xush kelibsiz</p></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="loginEmail" placeholder="email@example.com" required></div>
+                <div class="form-group"><label class="form-label">Parol</label><input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required minlength="6"></div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fas fa-sign-in-alt"></i> Kirish</button>
+            </form>
+            <div class="text-center mt-2 text-muted">Akkountingiz yo'qmi? <a href="#" onclick="switchModal('loginModal','registerModal')" class="text-accent">Ro'yxatdan o'tish</a></div>
+            <div class="mt-2" style="border-top: 1px solid var(--border); padding-top: 1rem;">
+                <button class="btn btn-secondary w-full mb-1" onclick="handleGoogleLogin()"><i class="fab fa-google"></i> Google bilan kirish</button>
+                <button class="btn btn-secondary w-full" onclick="openTelegramLogin()"><i class="fab fa-telegram"></i> Telegram bilan kirish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-overlay" onclick="closeModal('registerModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('registerModal')"><i class="fas fa-times"></i></button>
+            <div class="text-center mb-3"><h2>Ro'yxatdan o'tish</h2><p class="text-muted">Bepul akkount yarating</p></div>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group"><label class="form-label">Ism</label><input type="text" class="form-input" id="regName" placeholder="Ismingiz" required></div>
+                <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="regEmail" placeholder="email@example.com" required></div>
+                <div class="form-group"><label class="form-label">Parol</label><input type="password" class="form-input" id="regPassword" placeholder="Kamida 6 ta belgi" required minlength="6"></div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fas fa-user-plus"></i> Ro'yxatdan o'tish</button>
+            </form>
+            <div class="text-center mt-2 text-muted">Akkountingiz bormi? <a href="#" onclick="switchModal('registerModal','loginModal')" class="text-accent">Kirish</a></div>
+        </div>
+    </div>
+
+    <!-- Telegram Login Modal -->
+    <div class="modal" id="telegramModal">
+        <div class="modal-overlay" onclick="closeModal('telegramModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('telegramModal')"><i class="fas fa-times"></i></button>
+            <div class="text-center mb-3">
+                <i class="fab fa-telegram" style="font-size: 3rem; color: #0088cc; margin-bottom: 1rem;"></i>
+                <h2>Telegram orqali kirish</h2>
+                <p class="text-muted">@IELTSProBot ga /login yuboring va kodni kiriting</p>
+            </div>
+            <form onsubmit="handleTelegramLogin(event)">
+                <div class="form-group"><label class="form-label">6 xonali kod</label><input type="text" class="form-input" id="telegramCode" placeholder="123456" maxlength="6" pattern="\d{6}" required style="font-size: 1.5rem; text-align: center; letter-spacing: 0.5rem;"></div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fas fa-check"></i> Tasdiqlash</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-overlay" onclick="closeModal('paymentModal')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('paymentModal')"><i class="fas fa-times"></i></button>
+            <div class="text-center mb-3"><h2><i class="fas fa-crown text-accent"></i> Premium</h2><p class="text-muted">199,000 so'm / oy</p></div>
+            <div class="flex flex-col gap-1">
+                <button class="btn btn-secondary" onclick="processPayment('click')"><i class="fas fa-credit-card"></i> Click orqali to'lash</button>
+                <button class="btn btn-secondary" onclick="processPayment('payme')"><i class="fas fa-wallet"></i> Payme orqali to'lash</button>
+            </div>
+            <p class="text-center text-muted mt-2" style="font-size: 0.8rem;">To'lov xavfsiz va shifrlangan</p>
+        </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant">
+        <div class="ai-panel" id="aiPanel">
+            <div class="ai-header">
+                <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                <div><h4>AI Yordamchi</h4><span class="text-muted" style="font-size: 0.8rem;">IELTS bo'yicha savol bering</span></div>
+            </div>
+            <div class="ai-messages" id="aiMessages"><div class="ai-message bot">Salom! IELTS yordamchisiman. Savol bering!</div></div>
+            <div class="ai-controls">
+                <button id="voiceMode" class="active" onclick="setAIMode('voice')"><i class="fas fa-volume-up"></i> Ovozli</button>
+                <button id="textMode" onclick="setAIMode('text')"><i class="fas fa-keyboard"></i> Matnli</button>
+            </div>
+            <div class="ai-input">
+                <input type="text" id="aiInput" placeholder="Savol yozing..." onkeypress="if(event.key==='Enter')sendAI()">
+                <button onclick="sendAI()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <button class="ai-toggle" onclick="toggleAI()"><i class="fas fa-robot"></i></button>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let aiVoiceMode = true;
+        
+        // Check if logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.getUser();
+            if (user) {
+                // Show dashboard link in header
+                document.querySelector('.header .nav').innerHTML += '<a href="dashboard.html" class="nav-link">Dashboard</a>';
+            }
+        });
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function switchModal(from, to) { closeModal(from); setTimeout(() => openModal(to), 200); }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const result = Auth.login(email, password);
+            
+            if (result.success) {
+                showToast('Muvaffaqiyatli kirildi!', 'success');
+                closeModal('loginModal');
+                setTimeout(() => {
+                    window.location.href = result.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+                }, 500);
+            } else {
+                showToast(result.error, 'error');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            
+            const result = Auth.register(name, email, password);
+            
+            if (result.success) {
+                showToast('Ro\'yxatdan o\'tildi!', 'success');
+                closeModal('registerModal');
+                setTimeout(() => window.location.href = 'dashboard.html', 500);
+            } else {
+                showToast(result.error, 'error');
+            }
+        }
+
+        function handleGoogleLogin() {
+            const result = Auth.loginWithGoogle();
+            if (!result.success) {
+                showToast(result.error, 'error');
+            }
+        }
+
+        function openTelegramLogin() {
+            closeModal('loginModal');
+            openModal('telegramModal');
+        }
+
+        function handleTelegramLogin(e) {
+            e.preventDefault();
+            const code = document.getElementById('telegramCode').value;
+            const result = Auth.loginWithTelegram(code);
+            
+            if (result.success) {
+                showToast('Muvaffaqiyatli kirildi!', 'success');
+                closeModal('telegramModal');
+                setTimeout(() => window.location.href = 'dashboard.html', 500);
+            } else {
+                showToast(result.error, 'error');
+            }
+        }
+
+        function handlePremiumClick() {
+            const user = Auth.getUser();
+            if (!user) {
+                showToast('Avval tizimga kiring', 'info');
+                openModal('loginModal');
+                return;
+            }
+            openModal('paymentModal');
+        }
+
+        function processPayment(method) {
+            const result = Payment.process(method);
+            
+            if (result.requiresSetup) {
+                showToast(result.error, 'error');
+                return;
+            }
+            
+            if (result.success && result.redirectUrl) {
+                showToast(result.message, 'info');
+                // In real app, redirect to payment gateway
+                // window.location.href = result.redirectUrl;
+                
+                // For demo, show that it requires real payment
+                setTimeout(() => {
+                    showToast('To\'lov tizimiga yo\'naltirilmoqda...', 'info');
+                }, 1000);
+            } else {
+                showToast(result.error || 'Xatolik yuz berdi', 'error');
+            }
+        }
+
+        function handleFeatureClick(feature) {
+            const user = Auth.getUser();
+            const pages = {
+                'ai': 'dashboard.html',
+                'videos': 'videos.html',
+                'live': 'live.html',
+                'exam': 'exam.html',
+                'results': 'results.html',
+                'ai-voice': 'dashboard.html'
+            };
+            
+            if (!user && ['results', 'live'].includes(feature)) {
+                showToast('Avval tizimga kiring', 'info');
+                openModal('loginModal');
+                return;
+            }
+            
+            window.location.href = pages[feature] || 'dashboard.html';
+        }
+
+        // AI Assistant
+        function toggleAI() { document.getElementById('aiPanel').classList.toggle('active'); }
+        
+        function setAIMode(mode) {
+            aiVoiceMode = mode === 'voice';
+            document.getElementById('voiceMode').classList.toggle('active', aiVoiceMode);
+            document.getElementById('textMode').classList.toggle('active', !aiVoiceMode);
+            showToast(aiVoiceMode ? 'Ovozli rejim yoqildi' : 'Matnli rejim yoqildi', 'info');
+        }
+
+        async function sendAI() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('aiMessages');
+            messagesDiv.innerHTML += `<div class="ai-message user">${message}</div>`;
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            const response = await AI.chat(message);
+            messagesDiv.innerHTML += `<div class="ai-message bot">${response.text}</div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            // Speak if voice mode is on
+            if (aiVoiceMode) {
+                AI.speak(response.text);
+            }
+        }
+    </script>
+</body>
+</html>

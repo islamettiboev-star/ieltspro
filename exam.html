@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Test - IELTS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .exam-container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; min-height: 100vh; }
+        .exam-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1.5rem; }
+        .exam-timer { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+        .exam-timer.warning { color: var(--warning); }
+        .exam-timer.danger { color: var(--error); animation: pulse 1s infinite; }
+        .progress-bar { width: 200px; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s; }
+        .section-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .section-tab { flex: 1; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); text-align: center; cursor: pointer; transition: 0.2s; }
+        .section-tab:hover { border-color: var(--accent); }
+        .section-tab.active { background: var(--accent); border-color: var(--accent); }
+        .section-tab i { font-size: 1.5rem; display: block; margin-bottom: 0.5rem; }
+        .exam-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; min-height: 400px; }
+        .question-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .q-btn { width: 40px; height: 40px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: var(--mono); transition: 0.2s; }
+        .q-btn:hover { border-color: var(--accent); }
+        .q-btn.current { background: var(--accent); border-color: var(--accent); }
+        .q-btn.answered { background: var(--success); border-color: var(--success); }
+        .question-box { background: var(--bg); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .question-text { font-size: 1.1rem; margin-bottom: 1.5rem; line-height: 1.7; }
+        .options { display: flex; flex-direction: column; gap: 0.75rem; }
+        .option { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: 0.2s; }
+        .option:hover { border-color: var(--accent); }
+        .option.selected { border-color: var(--accent); background: rgba(139, 92, 246, 0.1); }
+        .option-letter { width: 32px; height: 32px; background: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .option.selected .option-letter { background: var(--accent); }
+        .writing-area { width: 100%; min-height: 300px; padding: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: inherit; font-size: 1rem; line-height: 1.7; resize: vertical; }
+        .writing-area:focus { outline: none; border-color: var(--accent); }
+        .word-count { text-align: right; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; }
+        .exam-actions { display: flex; justify-content: space-between; margin-top: 2rem; }
+        .cheat-warning { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .cheat-warning.active { display: flex; }
+        .cheat-warning-content { text-align: center; color: var(--error); }
+        .cheat-warning-content i { font-size: 4rem; margin-bottom: 1rem; }
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="exam-container">
+        <div class="exam-header">
+            <button class="btn btn-ghost" onclick="exitExam()"><i class="fas fa-times"></i> Chiqish</button>
+            <div class="exam-timer" id="timer"><i class="fas fa-clock"></i><span id="timerDisplay">02:45:00</span></div>
+            <div class="flex items-center gap-2"><span id="progressText">0/40</span><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div></div>
+        </div>
+
+        <div class="section-tabs">
+            <div class="section-tab active" onclick="switchSection('listening')"><i class="fas fa-headphones"></i>Listening</div>
+            <div class="section-tab" onclick="switchSection('reading')"><i class="fas fa-book-open"></i>Reading</div>
+            <div class="section-tab" onclick="switchSection('writing')"><i class="fas fa-pen"></i>Writing</div>
+            <div class="section-tab" onclick="switchSection('speaking')"><i class="fas fa-microphone"></i>Speaking</div>
+        </div>
+
+        <div class="exam-content">
+            <div class="section-content active" id="section-listening">
+                <div class="question-nav" id="questionNav"></div>
+                <div class="question-box" id="questionBox"><div class="question-text" id="questionText">Question 1</div><div class="options" id="questionOptions"></div></div>
+            </div>
+            <div class="section-content" id="section-reading">
+                <div class="question-box"><h3>Reading Passage</h3><p class="mt-2 text-muted" style="line-height: 1.8;">The development of agriculture has been fundamental to the advancement of human civilization...</p></div>
+                <div class="question-nav" id="readingNav"></div>
+                <div class="question-box"><div class="question-text">Question 1: According to the passage...</div><div class="options"><div class="option" onclick="selectOption(this)"><span class="option-letter">A</span> Europe</div><div class="option" onclick="selectOption(this)"><span class="option-letter">B</span> Fertile Crescent</div><div class="option" onclick="selectOption(this)"><span class="option-letter">C</span> Asia</div><div class="option" onclick="selectOption(this)"><span class="option-letter">D</span> Africa</div></div></div>
+            </div>
+            <div class="section-content" id="section-writing">
+                <h3>Writing Task 2</h3>
+                <p class="text-muted mt-1 mb-2">40 daqiqa. Kamida 250 so'z yozing.</p>
+                <div class="question-box"><p><strong>Topic:</strong> Some people believe that technology has made our lives more complicated. Others argue that it has simplified many aspects of daily life. Discuss both views and give your own opinion.</p></div>
+                <textarea class="writing-area" id="writingArea" placeholder="Write your essay here..." oninput="countWords()"></textarea>
+                <div class="word-count">So'zlar: <span id="wordCount">0</span> / 250</div>
+                <button class="btn btn-secondary mt-2" onclick="getAIFeedback()"><i class="fas fa-robot"></i> AI Feedback</button>
+            </div>
+            <div class="section-content" id="section-speaking" style="text-align: center; padding: 2rem;">
+                <h3>Speaking Part 2</h3>
+                <p class="text-muted mt-1">1 daqiqa tayyorgarlik, 2 daqiqa gapirish.</p>
+                <div class="question-box mt-3"><h4>Describe a book that you have read recently.</h4><p class="text-muted mt-1">You should say: what it was about, why you chose it...</p></div>
+                <button class="btn btn-primary btn-lg mt-3" id="micBtn" onclick="toggleRecording()"><i class="fas fa-microphone"></i> Boshlash</button>
+                <p id="recordingStatus" class="mt-2 text-muted">Mikrofonni bosing</p>
+            </div>
+        </div>
+
+        <div class="exam-actions">
+            <button class="btn btn-secondary" onclick="prevQuestion()"><i class="fas fa-arrow-left"></i> Oldingi</button>
+            <button class="btn btn-primary" onclick="nextQuestion()">Keyingi <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <div class="cheat-warning" id="cheatWarning">
+        <div class="cheat-warning-content"><i class="fas fa-exclamation-triangle"></i><h2>Ogohlantirish!</h2><p>Tab almashtirildi. Bu qayd etildi.</p><button class="btn btn-primary mt-2" onclick="dismissWarning()">Davom etish</button></div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let currentSection = 'listening';
+        let currentQuestion = 1;
+        let totalQuestions = 40;
+        let timeLeft = 165 * 60;
+        let answers = {};
+        let isRecording = false;
+
+        const questions = [
+            { q: "The conference will be held in...", options: ["London", "Paris", "New York", "Tokyo"] },
+            { q: "The speaker mentions that...", options: ["Climate change", "Technology", "Education", "Healthcare"] },
+            { q: "The project started in...", options: ["2018", "2019", "2020", "2021"] },
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => { startTimer(); generateQuestionNav(); loadQuestion(); setupAntiCheat(); });
+
+        function startTimer() {
+            setInterval(() => {
+                if (timeLeft <= 0) { submitExam(); return; }
+                timeLeft--;
+                const h = Math.floor(timeLeft / 3600);
+                const m = Math.floor((timeLeft % 3600) / 60);
+                const s = timeLeft % 60;
+                document.getElementById('timerDisplay').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                const timerEl = document.getElementById('timer');
+                if (timeLeft < 300) timerEl.classList.add('danger');
+                else if (timeLeft < 900) timerEl.classList.add('warning');
+            }, 1000);
+        }
+
+        function generateQuestionNav() {
+            const nav = document.getElementById('questionNav');
+            nav.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'q-btn' + (i === currentQuestion ? ' current' : '') + (answers[i] !== undefined ? ' answered' : '');
+                btn.textContent = i;
+                btn.onclick = () => goToQuestion(i);
+                nav.appendChild(btn);
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[(currentQuestion - 1) % questions.length];
+            document.getElementById('questionText').textContent = `Question ${currentQuestion}: ${q.q}`;
+            document.getElementById('questionOptions').innerHTML = q.options.map((opt, i) => `
+                <div class="option ${answers[currentQuestion] === i ? 'selected' : ''}" onclick="selectOption(this, ${i})">
+                    <span class="option-letter">${String.fromCharCode(65 + i)}</span>${opt}
+                </div>
+            `).join('');
+            updateProgress();
+        }
+
+        function selectOption(el, index) {
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            answers[currentQuestion] = index;
+            generateQuestionNav();
+        }
+
+        function goToQuestion(num) { currentQuestion = num; generateQuestionNav(); loadQuestion(); }
+        function prevQuestion() { if (currentQuestion > 1) { currentQuestion--; generateQuestionNav(); loadQuestion(); } }
+        function nextQuestion() { if (currentQuestion < totalQuestions) { currentQuestion++; generateQuestionNav(); loadQuestion(); } }
+
+        function switchSection(section) {
+            document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section-content').forEach(c => c.classList.remove('active'));
+            event.target.closest('.section-tab').classList.add('active');
+            document.getElementById('section-' + section).classList.add('active');
+            currentSection = section;
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(answers).length;
+            document.getElementById('progressText').textContent = `${answered}/${totalQuestions}`;
+            document.getElementById('progressFill').style.width = `${(answered / totalQuestions) * 100}%`;
+        }
+
+        function countWords() {
+            const text = document.getElementById('writingArea').value;
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+            document.getElementById('wordCount').textContent = words;
+        }
+
+        async function getAIFeedback() {
+            const text = document.getElementById('writingArea').value;
+            if (text.trim().length < 50) { showToast('Kamida 50 so\'z yozing', 'error'); return; }
+            showToast('AI tahlil qilmoqda...', 'info');
+            const result = await AI.chat('IELTS Writing baholash: ' + text.substring(0, 500));
+            alert('AI Feedback:\n\n' + result.text);
+        }
+
+        function toggleRecording() {
+            isRecording = !isRecording;
+            const btn = document.getElementById('micBtn');
+            const status = document.getElementById('recordingStatus');
+            if (isRecording) {
+                btn.innerHTML = '<i class="fas fa-stop"></i> To\'xtatish';
+                btn.classList.add('btn-danger');
+                btn.classList.remove('btn-primary');
+                status.textContent = 'Yozilmoqda...';
+            } else {
+                btn.innerHTML = '<i class="fas fa-microphone"></i> Boshlash';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-primary');
+                status.textContent = 'Yozish tugadi';
+            }
+        }
+
+        function setupAntiCheat() {
+            document.addEventListener('visibilitychange', () => { if (document.hidden) document.getElementById('cheatWarning').classList.add('active'); });
+            document.addEventListener('contextmenu', e => e.preventDefault());
+        }
+
+        function dismissWarning() { document.getElementById('cheatWarning').classList.remove('active'); }
+
+        function exitExam() { if (confirm('Testdan chiqmoqchimisiz?')) window.location.href = 'dashboard.html'; }
+
+        function submitExam() {
+            const user = Auth.getUser();
+            if (user) {
+                const score = { type: 'Full Test', listening: (Math.random() * 3 + 5).toFixed(1), reading: (Math.random() * 3 + 5).toFixed(1), writing: (Math.random() * 3 + 5).toFixed(1), speaking: (Math.random() * 3 + 5).toFixed(1), overall: (Math.random() * 2 + 6).toFixed(1) };
+                Tests.save(user.id, score);
+            }
+            showToast('Test yakunlandi!', 'success');
+            setTimeout(() => window.location.href = 'results.html', 1000);
+        }
+    </script>
+</body>
+</html>
+
